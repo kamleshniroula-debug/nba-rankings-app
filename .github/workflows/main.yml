@@ -25,21 +25,5 @@ jobs:
           npx cap sync android
       - run: |
           python3 -c "g=open('android/app/build.gradle').read();open('android/app/build.gradle','w').write(g.replace('dependencies {','dependencies {\n    implementation \"com.google.androidbrowserhelper:androidbrowserhelper:2.5.0\"',1) if 'androidbrowserhelper' not in g else g)"
-          python3 -c "m=open('android/app/src/main/AndroidManifest.xml').read().replace('<category android:name=\"android.intent.category.LAUNCHER\" />','');twa='<activity android:name=\"com.google.androidbrowserhelper.trusted.LauncherActivity\" android:exported=\"true\" android:theme=\"@style/AppTheme.NoActionBar\"><meta-data android:name=\"android.support.customtabs.trusted.DEFAULT_URL\" android:value=\"https://badmintonnepal.org/rankings/dashboard.html\" /><intent-filter><action android:name=\"android.intent.action.MAIN\" /><category android:name=\"android.intent.category.LAUNCHER\" /></intent-filter><intent-filter android:autoVerify=\"true\"><action android:name=\"android.intent.action.VIEW\" /><category android:name=\"android.intent.category.DEFAULT\" /><category android:name=\"android.intent.category.BROWSABLE\" /><data android:scheme=\"https\" android:host=\"badmintonnepal.org\" /></intent-filter></activity>';open('android/app/src/main/AndroidManifest.xml','w').write(m.replace('</application>',twa+'</application>',1) if 'LauncherActivity' not in m else m)"
-      - run: |
-          mkdir -p assets
-          curl -fsSL -A "Mozilla/5.0" "https://badmintonnepal.org/rankings/badminton-icon-512.png" -o assets/icon.png || true
-          [ -s assets/icon.png ] && npx @capacitor/assets generate --android || true
-          cd android && chmod +x gradlew && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../Nepal-Badminton-Association.apk
-      - run: |
-          SHA=$(keytool -printcert -jarfile Nepal-Badminton-Association.apk | grep -oE 'SHA256:\s*[0-9A-Fa-f:]+' | head -n1 | sed 's/SHA256:\s*//')
-
-          python3 -c "import json,sys;print(json.dumps([{'relation':['delegate_permission/common.handle_all_urls'],'target':{'namespace':'android_app','package_name':'org.badmintonnepal.rankings','sha256_cert_fingerprints':[sys.argv[1]]}}],indent=2))" "$SHA" > assetlinks.json
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Nepal Badminton Association v1.0.${{ github.run_number }}
-          files: |
-            Nepal-Badminton-Association.apk
-            assetlinks.json
-          generate_release_notes: true
+          python3 -c "m=open('android/app/src/main/AndroidManifest.xml').read().replace('<category android:name=\"android.intent.category.LAUNCHER\" />','');twa='<activity android:name=\"com.google.androidbrowserhelper.trusted.LauncherActivity\" android:exported=\"true\" android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"><meta-data android:name=\"android.support.customtabs.trusted.DEFAULT_URL\" android:value=\"https://badmintonnepal.org/rankings/dashboard.html\" /><intent-filter><action android:name=\"android.intent.action.MAIN\" /><category android:name=\"android.intent.category.LAUNCHER\" /></intent-filter><intent-filter android:autoVerify=\"true\"><action android:name=\"android.intent.action.VIEW\" /><category android:name=\"android.intent.category.DEFAULT\" /><category android:name=\"android.intent.category.BROWSABLE\" /><data android:scheme=\"https\" android:host=\"badmintonnepal.org\" /></intent-filter></activity>';open('android/app/src/main/AndroidManifest.xml','w').write(m.replace('</application>',twa+'</application>',1) if 'LauncherActivity' not in m else m)"
+      -
