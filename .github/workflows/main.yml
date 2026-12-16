@@ -32,7 +32,8 @@ jobs:
           [ -s assets/icon.png ] && npx @capacitor/assets generate --android || true
           cd android && chmod +x gradlew && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../Nepal-Badminton-Association.apk
       - run: |
-          SHA=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep "SHA256:" | awk '{print $2}')
+          SHA=$(keytool -printcert -jarfile Nepal-Badminton-Association.apk | grep -oE 'SHA256:\s*[0-9A-Fa-f:]+' | head -n1 | sed 's/SHA256:\s*//')
+
           python3 -c "import json,sys;print(json.dumps([{'relation':['delegate_permission/common.handle_all_urls'],'target':{'namespace':'android_app','package_name':'org.badmintonnepal.rankings','sha256_cert_fingerprints':[sys.argv[1]]}}],indent=2))" "$SHA" > assetlinks.json
       - uses: softprops/action-gh-release@v2
         with:
