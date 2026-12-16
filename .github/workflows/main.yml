@@ -45,43 +45,4 @@ jobs:
           with open('android/app/src/main/AndroidManifest.xml', 'r') as f:
               m = f.read()
           m = m.replace('<category android:name="android.intent.category.LAUNCHER" />', '')
-          twa = '''        <activity
-              android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
-              android:exported="true"
-              android:theme="@style/AppTheme.NoActionBar">
-              <meta-data
-                  android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                  android:value="https://badmintonnepal.org/rankings/dashboard.html" />
-              <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-              </intent-filter>
-              <intent-filter android:autoVerify="true">
-                  <action android:name="android.intent.action.VIEW" />
-                  <category android:name="android.intent.category.DEFAULT" />
-                  <category android:name="android.intent.category.BROWSABLE" />
-                  <data android:scheme="https" android:host="badmintonnepal.org" />
-              </intent-filter>
-          </activity>'''
-          if 'LauncherActivity' not in m:
-              m = m.replace('</application>', twa + '\n    </application>', 1)
-          with open('android/app/src/main/AndroidManifest.xml', 'w') as f:
-              f.write(m)
-          PY
-      - run: |
-          mkdir -p assets
-          curl -fsSL -A "Mozilla/5.0" "https://badmintonnepal.org/rankings/badminton-icon-512.png" -o assets/icon.png || true
-          if [ -s "assets/icon.png" ]; then
-            npx @capacitor/assets generate --android || true
-          fi
-      - run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Nepal-Badminton-Association.apk
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Nepal Badminton Association v1.0.${{ github.run_number }}
-          files: Nepal-Badminton-Association.apk
-          generate_release_notes: true
+          twa
