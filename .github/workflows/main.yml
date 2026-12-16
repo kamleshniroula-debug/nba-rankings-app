@@ -32,8 +32,9 @@ jobs:
           [ -s assets/icon.png ] && npx @capacitor/assets generate --android || true
           cd android && chmod +x gradlew && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../Nepal-Badminton-Association.apk
       - run: |
-          OUT=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null || true)
-          python3 -c "import re,json,sys; m=re.search(r'SHA256:\s*([0-9A-Fa-f:]+)', sys.argv[1]); print(json.dumps([{'relation':['delegate_permission/common.handle_all_urls'],'target':{'namespace':'android_app','package_name':'org.badmintonnepal.rankings','sha256_cert_fingerprints':[m.group(1) if m else '']}}],indent=2))" "$OUT" > assetlinks.json
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | head -n1)
+          HEX=$("$APKSIGNER" verify --print-certs Nepal-Badminton-Association.apk | grep -oE 'SHA-256 digest: [0-9a-fA-F]+' | head -n1 | awk '{print $3}')
+          python3 -c "import json,sys;h=sys.argv[1].upper();sha=':'.join(h[i:i+2] for i in range(0,len(h),2));assert len(sha)==95;print(json.dumps([{'relation':['delegate_permission/common.handle_all_urls'],'target':{'namespace':'android_app','package_name':'org.badmintonnepal.rankings','sha256_cert_fingerprints':[sha]}}],indent=2))" "$HEX" > assetlinks.json
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
